@@ -1,6 +1,6 @@
 {
     "name": "RobotArm.Core",
-    "rootNamespace": "",
+    "rootNamespace": "RobotArm",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],

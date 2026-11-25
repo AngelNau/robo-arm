@@ -1,6 +1,6 @@
 {
     "name": "RobotArm.Engine",
-    "rootNamespace": "",
+    "rootNamespace": "RobotArm",
     "references": [
         "GUID:94d07f185f2a04a79bc7156888400d6f"
     ],
