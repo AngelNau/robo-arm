@@ -1,0 +1,16 @@
+{
+    "name": "RobotArm.Engine",
+    "rootNamespace": "",
+    "references": [
+        "GUID:94d07f185f2a04a79bc7156888400d6f"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
