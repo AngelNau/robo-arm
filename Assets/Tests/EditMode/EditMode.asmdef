@@ -1,6 +1,6 @@
 {
     "name": "EditMode",
-    "rootNamespace": "",
+    "rootNamespace": "RobotArm",
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
