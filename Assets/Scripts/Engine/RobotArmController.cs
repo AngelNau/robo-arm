@@ -1,10 +1,10 @@
 using System.IO;
 using UnityEngine;
 using RobotArm.Core.Construction;
+using RobotArm.Core.Facade;
 using RobotArm.Core.Interfaces;
 using RobotArm.Core.Kinematics;
 using RobotArm.Core.Model.Gripper;
-using NumMat4 = System.Numerics.Matrix4x4;
 using NumVec3 = System.Numerics.Vector3;
 
 namespace RobotArm.Engine
@@ -23,27 +23,24 @@ namespace RobotArm.Engine
         [Header("IK Settings")]
         [SerializeField] private Transform targetTransform;
         [SerializeField] private bool ikEnabled = true;
+        [SerializeField] private bool useFabrik = true;
         [SerializeField] private float ikTolerance = 0.01f;
         [SerializeField] private int maxIterations = 25;
 
         private ArmVisualizer _visualizer;
         private ArmConfigLoader _loader;
-        private FABRIKSolver _ikSolver;
-        private IKSettings _ikSettings;
-        private IKResult? _lastIkResult;
+        private IIKSolver _fabrikSolver;
+        private IIKSolver _ccdSolver;
 
-        public AssembledArm ActiveArm { get; private set; }
+        public RobotArmFacade Facade { get; private set; }
+        public IRobotArm RobotArm => Facade;
 
         private void Awake()
         {
             _visualizer = GetComponent<ArmVisualizer>();
             _loader = new ArmConfigLoader();
-            _ikSolver = new FABRIKSolver();
-            _ikSettings = new IKSettings
-            {
-                Tolerance = ikTolerance,
-                MaxIterations = maxIterations
-            };
+            _fabrikSolver = new FABRIKSolver();
+            _ccdSolver = new CCDSolver();
 
             EnsureTargetExists();
         }
@@ -55,23 +52,26 @@ namespace RobotArm.Engine
 
         private void Update()
         {
-            if (ActiveArm == null) return;
+            if (Facade == null) return;
 
 #if ENABLE_LEGACY_INPUT_MANAGER
             if (Input.GetKeyDown(KeyCode.Alpha1)) LoadPreset(0);
             if (Input.GetKeyDown(KeyCode.Alpha2)) LoadPreset(1);
             if (Input.GetKeyDown(KeyCode.R)) ResetToHome();
             if (Input.GetKeyDown(KeyCode.Tab)) ikEnabled = !ikEnabled;
+            if (Input.GetKeyDown(KeyCode.K)) ToggleIKSolver();
 #endif
+
+            Facade.Update(Time.deltaTime);
 
             if (ikEnabled && targetTransform != null)
             {
-                _ikSettings.Tolerance = ikTolerance;
-                _ikSettings.MaxIterations = maxIterations;
+                Facade.IKSettings.Tolerance = ikTolerance;
+                Facade.IKSettings.MaxIterations = maxIterations;
 
                 Vector3 localTarget = transform.InverseTransformPoint(targetTransform.position);
                 NumVec3 numTarget = UnityMathAdapter.ToNumerics(localTarget);
-                _lastIkResult = _ikSolver.Solve(ActiveArm.Root, ActiveArm.EndEffector, numTarget, _ikSettings);
+                Facade.MoveToTarget(numTarget);
             }
 
             _visualizer.SyncFromModel();
@@ -90,22 +90,35 @@ namespace RobotArm.Engine
                 return;
             }
 
-            ActiveArm = _loader.BuildFromFile(path);
-            _visualizer.BuildVisuals(ActiveArm);
-            _lastIkResult = null;
+            AssembledArm arm = _loader.BuildFromFile(path);
+            IIKSolver activeSolver = useFabrik ? _fabrikSolver : _ccdSolver;
+            var settings = new IKSettings
+            {
+                Tolerance = ikTolerance,
+                MaxIterations = maxIterations
+            };
+
+            Facade = new RobotArmFacade(arm, activeSolver, ikSettings: settings);
+            _visualizer.BuildVisuals(arm);
+        }
+
+        public void ToggleIKSolver()
+        {
+            useFabrik = !useFabrik;
+            Facade?.SetIKSolver(useFabrik ? _fabrikSolver : _ccdSolver);
         }
 
         public void ResetToHome()
         {
-            if (ActiveArm == null) return;
+            if (Facade == null) return;
 
-            ActiveArm.ResetToHome();
+            Facade.ResetToHome();
             _visualizer.SyncFromModel();
 
             if (targetTransform != null)
             {
                 Vector3 homeWorld = transform.TransformPoint(
-                    UnityMathAdapter.ToUnity(ActiveArm.EndEffector.WorldPosition));
+                    UnityMathAdapter.ToUnity(Facade.GetEndEffectorPosition()));
                 targetTransform.position = homeWorld;
             }
         }
@@ -129,13 +142,13 @@ namespace RobotArm.Engine
 
         private void OnGUI()
         {
-            if (ActiveArm == null) return;
+            if (Facade == null) return;
 
-            GUILayout.BeginArea(new Rect(14, 14, 310, 440), GUI.skin.box);
-            GUILayout.Label($"<b>{ActiveArm.Name}</b>", new GUIStyle(GUI.skin.label) { richText = true });
+            GUILayout.BeginArea(new Rect(14, 14, 320, 470), GUI.skin.box);
+            GUILayout.Label($"<b>{Facade.Name}</b>", new GUIStyle(GUI.skin.label) { richText = true });
 
-            if (ActiveArm.Gripper is RobotGripper gripper)
-                GUILayout.Label($"Gripper: {gripper.Strategy.Name} (Max {gripper.Strategy.MaxPayloadKg:F1} kg)");
+            if (Facade.Gripper is RobotGripper gripper)
+                GUILayout.Label($"Gripper: {gripper.Strategy.Name} [{gripper.State}] (Max {gripper.Strategy.MaxPayloadKg:F1} kg)");
 
             GUILayout.Space(6);
             GUILayout.BeginHorizontal();
@@ -148,51 +161,50 @@ namespace RobotArm.Engine
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(ikEnabled ? "Mode: IK (Click for Manual)" : "Mode: Manual FK (Click for IK)"))
+            if (GUILayout.Button(ikEnabled ? "Mode: IK" : "Mode: Manual FK"))
                 ikEnabled = !ikEnabled;
 
-            if (GUILayout.Button("Home", GUILayout.Width(65)))
+            if (GUILayout.Button($"Solver: {Facade.ActiveSolver.Name}"))
+                ToggleIKSolver();
+
+            if (GUILayout.Button("Home", GUILayout.Width(58)))
                 ResetToHome();
             GUILayout.EndHorizontal();
 
-            Vector3 tcp = UnityMathAdapter.ToUnity(ActiveArm.EndEffector.WorldPosition);
+            Vector3 tcp = UnityMathAdapter.ToUnity(Facade.GetEndEffectorPosition());
             GUILayout.Label($"TCP: ({tcp.x:F2}, {tcp.y:F2}, {tcp.z:F2})");
 
-            if (ikEnabled && _lastIkResult.HasValue)
-                GUILayout.Label($"IK Error: {_lastIkResult.Value.FinalError:F4} m");
+            if (ikEnabled && Facade.LastIKResult.HasValue)
+            {
+                IKResult res = Facade.LastIKResult.Value;
+                GUILayout.Label($"IK ({res.SolverName}): err {res.FinalError:F4} m | {res.Iterations} iters");
+            }
 
             GUILayout.Space(6);
             GUILayout.Label(ikEnabled ? "Joint States (IK Driven):" : "Joint Controls (Manual FK):");
 
-            bool manualChanged = false;
-            for (int i = 0; i < ActiveArm.Joints.Count; i++)
+            for (int i = 0; i < Facade.Joints.Count; i++)
             {
-                IJoint joint = ActiveArm.Joints[i];
+                IJoint joint = Facade.Joints[i];
                 GUILayout.Label($"{joint.Id}: {joint.CurrentValue:F2} [{joint.MinLimit:F0} .. {joint.MaxLimit:F0}]");
 
                 if (!ikEnabled)
                 {
                     float next = GUILayout.HorizontalSlider(joint.CurrentValue, joint.MinLimit, joint.MaxLimit);
                     if (Mathf.Abs(next - joint.CurrentValue) > 1e-4f)
-                    {
-                        joint.SetValue(next);
-                        manualChanged = true;
-                    }
+                        Facade.SetJointValue(joint.Id, next);
                 }
             }
-
-            if (manualChanged)
-                ActiveArm.Root.UpdateWorldTransform(NumMat4.Identity);
 
             GUILayout.EndArea();
         }
 
         private void OnDrawGizmos()
         {
-            if (ActiveArm == null || targetTransform == null) return;
+            if (Facade == null || targetTransform == null) return;
 
             Vector3 tcpWorld = transform.TransformPoint(
-                UnityMathAdapter.ToUnity(ActiveArm.EndEffector.WorldPosition));
+                UnityMathAdapter.ToUnity(Facade.GetEndEffectorPosition()));
 
             Gizmos.color = Color.magenta;
             Gizmos.DrawLine(tcpWorld, targetTransform.position);
