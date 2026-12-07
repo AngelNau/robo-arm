@@ -1,0 +1,40 @@
+{
+  "name": "4-DOF Industrial Arm",
+  "baseId": "base",
+  "baseOffset": { "x": 0, "y": 0, "z": 0 },
+  "segments": [
+    {
+      "id": "turret",
+      "offset": { "x": 0, "y": 0.5, "z": 0 },
+      "joint": { "id": "j_turret", "type": "Revolute", "axis": { "x": 0, "y": 1, "z": 0 }, "min": -180, "max": 180, "initial": 0 }
+    },
+    {
+      "id": "shoulder",
+      "offset": { "x": 0, "y": 0, "z": 0 },
+      "joint": { "id": "j_shoulder", "type": "Revolute", "axis": { "x": 0, "y": 0, "z": 1 }, "min": -120, "max": 120, "initial": 0 }
+    },
+    {
+      "id": "elbow",
+      "offset": { "x": 0, "y": 1.0, "z": 0 },
+      "joint": { "id": "j_elbow", "type": "Revolute", "axis": { "x": 0, "y": 0, "z": 1 }, "min": -135, "max": 135, "initial": 0 }
+    },
+    {
+      "id": "wrist",
+      "offset": { "x": 0, "y": 1.0, "z": 0 },
+      "joint": { "id": "j_wrist", "type": "Revolute", "axis": { "x": 0, "y": 0, "z": 1 }, "min": -90, "max": 90, "initial": 0 }
+    }
+  ],
+  "endEffector": {
+    "id": "tcp",
+    "offset": { "x": 0, "y": 0.5, "z": 0 },
+    "gripper": {
+      "id": "parallel_jaw",
+      "type": "Parallel",
+      "maxPayloadKg": 5.0,
+      "minWidthMeters": 0.02,
+      "maxWidthMeters": 0.35,
+      "closeDuration": 0.4,
+      "openDuration": 0.4
+    }
+  }
+}

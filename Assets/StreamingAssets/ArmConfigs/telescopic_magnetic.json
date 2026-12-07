@@ -1,0 +1,33 @@
+{
+  "name": "Telescopic Magnetic Arm",
+  "baseId": "base",
+  "baseOffset": { "x": 0, "y": 0, "z": 0 },
+  "segments": [
+    {
+      "id": "turret",
+      "offset": { "x": 0, "y": 0.4, "z": 0 },
+      "joint": { "id": "j_turret", "type": "Revolute", "axis": { "x": 0, "y": 1, "z": 0 }, "min": -180, "max": 180, "initial": 0 }
+    },
+    {
+      "id": "shoulder",
+      "offset": { "x": 0, "y": 0, "z": 0 },
+      "joint": { "id": "j_shoulder", "type": "Revolute", "axis": { "x": 0, "y": 0, "z": 1 }, "min": -120, "max": 120, "initial": 0 }
+    },
+    {
+      "id": "telescope",
+      "offset": { "x": 0, "y": 1.0, "z": 0 },
+      "joint": { "id": "j_telescope", "type": "Prismatic", "axis": { "x": 0, "y": 1, "z": 0 }, "min": 0, "max": 1.5, "initial": 0 }
+    }
+  ],
+  "endEffector": {
+    "id": "tcp",
+    "offset": { "x": 0, "y": 0.5, "z": 0 },
+    "gripper": {
+      "id": "mag_head",
+      "type": "Magnetic",
+      "maxPayloadKg": 8.0,
+      "closeDuration": 0.05,
+      "openDuration": 0.05
+    }
+  }
+}
