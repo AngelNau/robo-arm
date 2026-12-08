@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 using RobotArm.Core.Construction;
-using RobotArm.Core.Interfaces;
 using RobotArm.Core.Model;
 using RobotArm.Core.Model.Gripper;
+using RobotArm.Engine.Adapters;
 
 namespace RobotArm.Engine
 {
+    /// <summary>Draws any arm from simple shapes and keeps them in sync with the model.</summary>
     public class ArmVisualizer : MonoBehaviour
     {
         [Header("Visual Proportions")]
@@ -16,6 +17,7 @@ namespace RobotArm.Engine
         private readonly List<NodeBinding> _nodes = new List<NodeBinding>();
         private readonly List<LinkBinding> _links = new List<LinkBinding>();
         private GameObject _visualRoot;
+        private GripperVisual _gripper;
 
         private struct NodeBinding
         {
@@ -47,7 +49,7 @@ namespace RobotArm.Engine
             for (int i = 0; i < _nodes.Count; i++)
             {
                 NodeBinding node = _nodes[i];
-                UnityMathAdapter.ExtractPose(node.Component.WorldTransform, out Vector3 pos, out Quaternion rot);
+                node.Component.WorldTransform.ToUnityPose(out Vector3 pos, out Quaternion rot);
                 node.Transform.localPosition = pos;
                 node.Transform.localRotation = rot;
             }
@@ -55,8 +57,8 @@ namespace RobotArm.Engine
             for (int i = 0; i < _links.Count; i++)
             {
                 LinkBinding link = _links[i];
-                Vector3 start = UnityMathAdapter.ToUnity(link.Parent.WorldPosition);
-                Vector3 end = UnityMathAdapter.ToUnity(link.Child.WorldPosition);
+                Vector3 start = link.Parent.WorldPosition.ToUnity();
+                Vector3 end = link.Child.WorldPosition.ToUnity();
                 Vector3 diff = end - start;
                 float length = diff.magnitude;
 
@@ -71,12 +73,15 @@ namespace RobotArm.Engine
                 link.Cylinder.localRotation = Quaternion.FromToRotation(Vector3.up, diff / length);
                 link.Cylinder.localScale = new Vector3(linkRadius * 2f, length * 0.5f, linkRadius * 2f);
             }
+
+            _gripper?.Sync();
         }
 
         public void Clear()
         {
             _nodes.Clear();
             _links.Clear();
+            _gripper = null;
 
             if (_visualRoot != null)
             {
@@ -97,30 +102,31 @@ namespace RobotArm.Engine
             if (isRoot)
             {
                 CreatePrimitive(PrimitiveType.Cylinder, "BasePedestal", nodeGo.transform,
-                    new Vector3(0f, -0.05f, 0f), new Vector3(0.6f, 0.05f, 0.6f), new Color(0.22f, 0.24f, 0.28f));
+                    new Vector3(0f, 0.05f, 0f), new Vector3(0.6f, 0.05f, 0.6f), new Color(0.22f, 0.24f, 0.28f));
             }
             else if (component is EndEffectorNode ee)
             {
                 CreatePrimitive(PrimitiveType.Sphere, "TCP", nodeGo.transform,
                     Vector3.zero, Vector3.one * (jointSize * 0.8f), new Color(0.2f, 0.85f, 0.35f));
-                BuildGripperVisual(ee.Gripper as RobotGripper, nodeGo.transform);
+                if (ee.Gripper is RobotGripper gripper)
+                    _gripper = new GripperVisual(gripper, nodeGo.transform);
             }
             else if (component is ArmSegment seg)
             {
-                if (seg.Joint is RevoluteJoint)
-                {
-                    CreatePrimitive(PrimitiveType.Sphere, "RevoluteJoint", nodeGo.transform,
-                        Vector3.zero, Vector3.one * jointSize, new Color(0.95f, 0.55f, 0.15f));
-                }
-                else if (seg.Joint is PrismaticJoint)
-                {
-                    CreatePrimitive(PrimitiveType.Cube, "PrismaticJoint", nodeGo.transform,
-                        Vector3.zero, Vector3.one * (jointSize * 1.1f), new Color(0.15f, 0.75f, 0.9f));
-                }
-                else
+                if (seg.Joint == null)
                 {
                     CreatePrimitive(PrimitiveType.Sphere, "FixedHub", nodeGo.transform,
                         Vector3.zero, Vector3.one * (jointSize * 0.6f), new Color(0.45f, 0.48f, 0.52f));
+                }
+                else if (seg.Joint.IsRotational)
+                {
+                    CreatePrimitive(PrimitiveType.Sphere, "RotationalJoint", nodeGo.transform,
+                        Vector3.zero, Vector3.one * jointSize, new Color(0.95f, 0.55f, 0.15f));
+                }
+                else
+                {
+                    CreatePrimitive(PrimitiveType.Cube, "SlidingJoint", nodeGo.transform,
+                        Vector3.zero, Vector3.one * (jointSize * 1.1f), new Color(0.15f, 0.75f, 0.9f));
                 }
             }
 
@@ -144,30 +150,7 @@ namespace RobotArm.Engine
             }
         }
 
-        private void BuildGripperVisual(RobotGripper gripper, Transform parent)
-        {
-            if (gripper == null) return;
-
-            if (gripper.Strategy is ParallelGripStrategy)
-            {
-                CreatePrimitive(PrimitiveType.Cube, "JawLeft", parent,
-                    new Vector3(-0.08f, 0.12f, 0f), new Vector3(0.03f, 0.18f, 0.05f), new Color(0.3f, 0.35f, 0.4f));
-                CreatePrimitive(PrimitiveType.Cube, "JawRight", parent,
-                    new Vector3(0.08f, 0.12f, 0f), new Vector3(0.03f, 0.18f, 0.05f), new Color(0.3f, 0.35f, 0.4f));
-            }
-            else if (gripper.Strategy is VacuumGripStrategy)
-            {
-                CreatePrimitive(PrimitiveType.Cylinder, "SuctionCup", parent,
-                    new Vector3(0f, 0.08f, 0f), new Vector3(0.18f, 0.04f, 0.18f), new Color(0.2f, 0.55f, 0.95f));
-            }
-            else if (gripper.Strategy is MagneticGripStrategy)
-            {
-                CreatePrimitive(PrimitiveType.Cylinder, "MagnetPad", parent,
-                    new Vector3(0f, 0.08f, 0f), new Vector3(0.22f, 0.06f, 0.22f), new Color(0.85f, 0.2f, 0.2f));
-            }
-        }
-
-        private static GameObject CreatePrimitive(
+        internal static GameObject CreatePrimitive(
             PrimitiveType type,
             string name,
             Transform parent,

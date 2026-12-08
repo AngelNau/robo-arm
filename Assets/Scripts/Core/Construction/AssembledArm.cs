@@ -35,12 +35,7 @@ namespace RobotArm.Core.Construction
         public void ResetToHome()
         {
             for (int i = 0; i < Joints.Count; i++)
-            {
-                if (Joints[i] is JointBase jointBase)
-                    jointBase.ResetToHome();
-                else
-                    Joints[i].SetValue(0f);
-            }
+                Joints[i].SetValue(Joints[i].HomeValue);
 
             Root.UpdateWorldTransform(Matrix4x4.Identity);
         }

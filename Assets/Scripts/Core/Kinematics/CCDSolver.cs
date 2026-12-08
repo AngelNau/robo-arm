@@ -48,23 +48,15 @@ namespace RobotArm.Core.Kinematics
                     Matrix4x4 parentWorld = i == 0 ? settings.BaseTransform : chain[i - 1].WorldTransform;
                     Vector3 worldAxis = IKSolverHelper.GetWorldAxis(node.Joint, parentWorld);
 
-                    if (node.Joint is RevoluteJoint)
+                    if (node.Joint.TryGetStep(
+                        node.WorldPosition,
+                        worldAxis,
+                        endEffector.WorldPosition,
+                        targetPosition,
+                        out float step))
                     {
-                        if (IKSolverHelper.TryComputeRevoluteDeltaDegrees(
-                            node.WorldPosition,
-                            worldAxis,
-                            endEffector.WorldPosition,
-                            targetPosition,
-                            out float deltaDeg))
-                        {
-                            totalMovement += IKSolverHelper.ApplyJointUpdate(
-                                node, parentWorld, deltaDeg, settings.MaxStepDegrees);
-                        }
-                    }
-                    else if (node.Joint is PrismaticJoint)
-                    {
-                        float deltaDist = Vector3.Dot(targetPosition - endEffector.WorldPosition, worldAxis);
-                        totalMovement += IKSolverHelper.ApplyJointUpdate(node, parentWorld, deltaDist);
+                        float maxStep = node.Joint.IsRotational ? settings.MaxStepDegrees : float.MaxValue;
+                        totalMovement += IKSolverHelper.ApplyJointUpdate(node, parentWorld, step, maxStep);
                     }
                 }
 

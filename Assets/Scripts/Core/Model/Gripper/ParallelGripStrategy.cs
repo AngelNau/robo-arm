@@ -10,6 +10,7 @@ namespace RobotArm.Core.Model.Gripper
         public float MaxWidthMeters { get; }
         public float CloseDuration { get; }
         public float OpenDuration { get; }
+        public float MaxOpeningMeters => MaxWidthMeters;
 
         public ParallelGripStrategy(
             float maxPayloadKg = 5f,

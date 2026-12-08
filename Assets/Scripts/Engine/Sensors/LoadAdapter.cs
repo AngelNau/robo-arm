@@ -7,8 +7,8 @@ namespace RobotArm.Engine.Sensors
     public class LoadAdapter : SensorAdapter, ILoadSource
     {
         [SerializeField] private float searchRadius = 0.2f;
-        [Tooltip("Heavier objects pause the queue, in kilograms.")]
-        [SerializeField] private float maxLoad = 5f;
+        [Tooltip("Heavier objects pause the queue, in kilograms. Keep this below what the gripper can lift.")]
+        [SerializeField] private float maxLoad = 4f;
 
         protected override string SensorType => SensorTypes.Load;
         protected override float Threshold => maxLoad;

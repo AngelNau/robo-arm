@@ -19,5 +19,14 @@ namespace RobotArm.Core.Model
         {
             return Matrix4x4.CreateTranslation(Axis * CurrentValue);
         }
+
+        public override bool IsRotational => false;
+
+        public override bool TryGetStep(
+            Vector3 pivot, Vector3 worldAxis, Vector3 currentPoint, Vector3 desiredPoint, out float step)
+        {
+            step = Vector3.Dot(desiredPoint - currentPoint, worldAxis);
+            return true;
+        }
     }
 }

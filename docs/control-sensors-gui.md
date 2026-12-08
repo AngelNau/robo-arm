@@ -2,7 +2,7 @@
 
 This part of the project queues and runs commands, reacts to sensors and provides the user interface.
 All decisions are made in plain C# (`Assets/Scripts/Core`, which cannot reference Unity). The Unity layer
-(`Assets/Scripts/Engine (Unity Layer)`) only measures, displays and passes on input.
+(`Assets/Scripts/Engine`) only measures, displays and passes on input.
 
 | Folder | Contents |
 |---|---|
@@ -13,6 +13,87 @@ All decisions are made in plain C# (`Assets/Scripts/Core`, which cannot referenc
 | `Engine/Sensors` | Adapters that feed the sensors with physics data |
 | `Engine/UI` | Panels, built with UI Toolkit |
 | `Engine/ArmSystem.cs` | Creates and connects everything, and updates it once per frame |
+
+## Class diagram
+
+```mermaid
+classDiagram
+    class ICommand {
+        <<interface>>
+        Status
+        Execute()
+        Undo()
+        Reset()
+    }
+    class ISensor {
+        <<interface>>
+        IsTriggered
+        Reading
+        Update()
+    }
+    class IEventBus {
+        <<interface>>
+        Subscribe()
+        Unsubscribe()
+        Publish()
+    }
+    class ArmState {
+        <<abstract>>
+        Run()
+        Pause()
+        Step()
+        Update()
+    }
+    class CommandBase {
+        <<abstract>>
+    }
+    class JointMotionCommand {
+        <<abstract>>
+    }
+    class GripperCommand {
+        <<abstract>>
+    }
+    class StoppedState {
+        <<abstract>>
+    }
+    class SensorBase {
+        <<abstract>>
+    }
+
+    ArmController --> ArmState
+    ArmController --> CommandScheduler
+    ArmController --> IEventBus
+    CommandScheduler o-- ICommand
+    CommandScheduler --> IEventBus
+    SafetyMonitor --> ArmController
+    SafetyMonitor ..> IEventBus
+    IEventBus <|.. EventBus
+
+    ArmState <|-- StoppedState
+    StoppedState <|-- IdleState
+    StoppedState <|-- PausedState
+    ArmState <|-- ExecutingState
+    ArmState <|-- EmergencyStopState
+
+    ICommand <|.. CommandBase
+    CommandBase <|-- JointMotionCommand
+    CommandBase <|-- GripperCommand
+    CommandBase <|-- WaitCommand
+    JointMotionCommand <|-- MoveJointCommand
+    JointMotionCommand <|-- MoveToCommand
+    JointMotionCommand <|-- HomeCommand
+    GripperCommand <|-- GripCommand
+    GripperCommand <|-- ReleaseCommand
+    GripCommand --> IGripPermission
+    IGripPermission <|.. GripInterlock
+
+    ISensor <|.. SensorBase
+    SensorBase --> IEventBus
+    SensorBase <|-- ProximitySensor
+    SensorBase <|-- ContactSensor
+    SensorBase <|-- LoadSensor
+    SensorBase <|-- JointLimitSensor
+```
 
 ## Sequence: executing a command
 

@@ -8,6 +8,7 @@ namespace RobotArm.Core.Model.Gripper
         public float MaxPayloadKg { get; }
         public float CloseDuration { get; }
         public float OpenDuration { get; }
+        public float MaxOpeningMeters => 0f;
 
         public VacuumGripStrategy(
             float maxPayloadKg = 3f,
