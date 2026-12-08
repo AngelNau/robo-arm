@@ -7,6 +7,10 @@ namespace RobotArm.Core.Interfaces
         string Id { get; }
         string Name { get; }
         bool IsTriggered { get; }
+
+        /// <summary>The latest measurement as short text for display, e.g. "0.12 m".</summary>
+        string Reading { get; }
+
         void Update(float dt);
     }
 
