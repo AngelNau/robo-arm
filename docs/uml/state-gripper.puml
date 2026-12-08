@@ -1,0 +1,43 @@
+@startuml state-gripper
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+
+interface IGripperContext <<interface>> {
+  +AttachCandidate()
+  +ReleaseHeldObject()
+  +TransitionTo(nextState: IGripperState)
+}
+class RobotGripper {
+  -_currentState: IGripperState
+  +Open()
+  +Close()
+  +Update(dt: float)
+}
+interface IGripperState <<interface>> {
+  +OnEnter(context: IGripperContext)
+  +Open(context: IGripperContext)
+  +Close(context: IGripperContext)
+  +Update(context: IGripperContext, dt: float)
+}
+class OpenGripperState
+class ClosingGripperState
+class HoldingGripperState
+class OpeningGripperState
+
+IGripperContext <|.. RobotGripper
+RobotGripper --> IGripperState
+IGripperState ..> IGripperContext
+IGripperState <|.. OpenGripperState
+IGripperState <|.. ClosingGripperState
+IGripperState <|.. HoldingGripperState
+IGripperState <|.. OpeningGripperState
+@enduml

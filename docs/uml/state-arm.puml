@@ -1,0 +1,57 @@
+@startuml state-arm
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+
+class ArmController {
+  -_state: ArmState
+  +Run()
+  +Pause()
+  +Step()
+  +EmergencyStop(reason: string)
+  +ResetEmergencyStop()
+  +Update(dt: float)
+  ~TransitionTo(next: ArmState)
+}
+abstract class ArmState {
+  +Run(arm: ArmController)
+  +Pause(arm: ArmController)
+  +Step(arm: ArmController)
+  +Skip(arm: ArmController)
+  +Undo(arm: ArmController)
+  +Clear(arm: ArmController)
+  +ResetEmergencyStop(arm: ArmController)
+  +Update(arm: ArmController, dt: float)
+}
+abstract class StoppedState {
+  +Run(arm: ArmController)
+  +Step(arm: ArmController)
+  +Skip(arm: ArmController)
+  +Undo(arm: ArmController)
+}
+class ExecutingState {
+  +Pause(arm: ArmController)
+  +Update(arm: ArmController, dt: float)
+}
+class EmergencyStopState {
+  +Clear(arm: ArmController)
+  +ResetEmergencyStop(arm: ArmController)
+}
+class IdleState
+class PausedState
+
+ArmController --> ArmState
+ArmState <|-- StoppedState
+ArmState <|-- ExecutingState
+ArmState <|-- EmergencyStopState
+StoppedState <|-- IdleState
+StoppedState <|-- PausedState
+@enduml

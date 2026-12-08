@@ -1,0 +1,32 @@
+@startuml strategy-inverse-kinematics
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+
+class RobotArmFacade {
+  -_ikSolver: IIKSolver
+  +SetIKSolver(solver: IIKSolver)
+  +MoveToTarget(targetPosition: Vector3): bool
+}
+interface IIKSolver <<interface>> {
+  +Name: string
+  +Solve(root: IArmComponent, endEffector: IArmComponent, targetPosition: Vector3, settings: IKSettings): IKResult
+}
+class FABRIKSolver
+class CCDSolver
+class FallbackSolver
+
+RobotArmFacade --> IIKSolver
+IIKSolver <|.. FABRIKSolver
+IIKSolver <|.. CCDSolver
+IIKSolver <|.. FallbackSolver
+FallbackSolver o-- IIKSolver : "  1..*"
+@enduml

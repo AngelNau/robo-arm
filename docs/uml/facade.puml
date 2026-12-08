@@ -1,0 +1,38 @@
+@startuml facade
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+
+abstract class JointMotionCommand
+interface IRobotArm <<interface>> {
+  +Joints: IReadOnlyList<IJoint>
+  +Gripper: IGripper
+  +GetEndEffectorPosition(): Vector3
+  +GetEndEffectorRotation(): Quaternion
+  +SetJointValue(jointId: string, value: float): bool
+  +MoveToTarget(targetPosition: Vector3): bool
+  +ResetToHome()
+}
+interface IIKSolver <<interface>>
+class JointPresenter
+class JointLimitSensor
+class RobotArmFacade
+class AssembledArm
+class ForwardKinematics
+
+JointMotionCommand --> IRobotArm
+JointPresenter --> IRobotArm
+JointLimitSensor --> IRobotArm
+IRobotArm <|.. RobotArmFacade
+RobotArmFacade --> AssembledArm
+RobotArmFacade --> ForwardKinematics
+RobotArmFacade --> IIKSolver
+@enduml

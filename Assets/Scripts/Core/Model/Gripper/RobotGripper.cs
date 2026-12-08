@@ -14,7 +14,7 @@ namespace RobotArm.Core.Model.Gripper
         public GrippableObject HeldObject { get; private set; }
         public bool IsHoldingObject => HeldObject != null;
 
-        /// <summary>0 = fully closed, 1 = fully open. Used by ArmView to animate jaws.</summary>
+        /// <summary>0 = fully closed, 1 = fully open. Used by GripperVisual to animate the jaws.</summary>
         public float OpenRatio { get; private set; } = 1f;
         public string LastFailureReason { get; private set; }
 

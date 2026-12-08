@@ -56,5 +56,15 @@ namespace RobotArm.Engine.Adapters
                 m.m03, m.m13, m.m23, m.m33
             );
         }
+
+        /// <summary>Splits a rigid transform into a position and a rotation.</summary>
+        public static void ToUnityPose(
+            this NumMatrix4x4 m, out UnityVector3 position, out UnityQuaternion rotation)
+        {
+            position = m.Translation.ToUnity();
+            rotation = NumMatrix4x4.Decompose(m, out _, out NumQuaternion q, out _)
+                ? q.ToUnity()
+                : UnityQuaternion.identity;
+        }
     }
 }

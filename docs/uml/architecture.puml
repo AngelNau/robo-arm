@@ -1,0 +1,47 @@
+@startuml architecture
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+skinparam packageStyle folder
+skinparam folder {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam ArrowColor Black
+
+package "RobotArm.Engine (Unity layer)" {
+  folder "**ArmSystem**\ncreates, connects and\nupdates all parts" as system
+  folder "**UI**\npanels" as gui
+  folder "**Sensor adapters**\nphysics queries" as adapters
+  folder "**Arm source and view**\nloads and draws the arm" as source
+}
+
+package "RobotArm.Core (no Unity)" {
+  folder "**Presentation**\npresenters, view interfaces" as presentation
+  folder "**Control**\ncommands, queue,\narm states, safety" as control
+  folder "**Sensors**\nproximity, contact,\nload, joint limits" as sensors
+  folder "**Arm**\nfacade, kinematics,\nconstruction, model" as arm
+  folder "**Events**\nevent bus" as events
+  folder "**Interfaces**\nIRobotArm, IJoint, IGripper,\nICommand, ISensor, IEventBus" as interfaces
+}
+
+gui ..> presentation
+adapters ..> sensors
+source ..> arm
+presentation ..> control
+control ..> events
+sensors ..> events
+presentation ..> interfaces
+control ..> interfaces
+sensors ..> interfaces
+events ..> interfaces
+arm ..> interfaces
+@enduml

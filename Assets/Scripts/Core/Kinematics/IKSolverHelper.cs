@@ -8,42 +8,9 @@ namespace RobotArm.Core.Kinematics
 {
     internal static class IKSolverHelper
     {
-        private const float RadToDeg = 180f / MathF.PI;
-
         public static Vector3 GetWorldAxis(IJoint joint, Matrix4x4 parentWorld)
         {
             return Vector3.Normalize(Vector3.TransformNormal(joint.Axis, parentWorld));
-        }
-
-        public static bool TryComputeRevoluteDeltaDegrees(
-            Vector3 pivot,
-            Vector3 worldAxis,
-            Vector3 currentPoint,
-            Vector3 desiredPoint,
-            out float deltaDegrees)
-        {
-            Vector3 toCurrent = currentPoint - pivot;
-            Vector3 toDesired = desiredPoint - pivot;
-
-            Vector3 u = toCurrent - Vector3.Dot(toCurrent, worldAxis) * worldAxis;
-            Vector3 v = toDesired - Vector3.Dot(toDesired, worldAxis) * worldAxis;
-
-            float uLenSq = u.LengthSquared();
-            float vLenSq = v.LengthSquared();
-            if (uLenSq < 1e-8f || vLenSq < 1e-8f)
-            {
-                deltaDegrees = 0f;
-                return false;
-            }
-
-            u /= MathF.Sqrt(uLenSq);
-            v /= MathF.Sqrt(vLenSq);
-
-            float cosAngle = Clamp(Vector3.Dot(u, v), -1f, 1f);
-            float sinAngle = Vector3.Dot(Vector3.Cross(u, v), worldAxis);
-
-            deltaDegrees = MathF.Atan2(sinAngle, cosAngle) * RadToDeg;
-            return true;
         }
 
         public static float ApplyJointUpdate(
@@ -91,15 +58,16 @@ namespace RobotArm.Core.Kinematics
         {
             for (int i = 0; i < chain.Count; i++)
             {
-                if (chain[i].Joint is RevoluteJoint revolute)
+                IJoint joint = chain[i].Joint;
+                if (joint != null && joint.IsRotational)
                 {
-                    float before = revolute.CurrentValue;
-                    float candidate = before + nudgeDegrees <= revolute.MaxLimit
+                    float before = joint.CurrentValue;
+                    float candidate = before + nudgeDegrees <= joint.MaxLimit
                         ? before + nudgeDegrees
                         : before - nudgeDegrees;
 
-                    revolute.SetValue(candidate);
-                    if (MathF.Abs(revolute.CurrentValue - before) > 1e-4f)
+                    joint.SetValue(candidate);
+                    if (MathF.Abs(joint.CurrentValue - before) > 1e-4f)
                     {
                         chain[0].UpdateWorldTransform(baseTransform);
                         return true;

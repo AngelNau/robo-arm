@@ -1,0 +1,41 @@
+@startuml composite
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+
+interface IArmComponent <<interface>> {
+  +Children: IReadOnlyList<IArmComponent>
+  +LocalTransform: Matrix4x4
+  +WorldTransform: Matrix4x4
+  +UpdateWorldTransform(parentWorldTransform: Matrix4x4)
+  +Traverse(): IEnumerable<IArmComponent>
+}
+abstract class ArmComponentBase {
+  +UpdateWorldTransform(parentWorldTransform: Matrix4x4)
+  {abstract} +Traverse(): IEnumerable<IArmComponent>
+}
+class ArmSegment {
+  -_children: List<IArmComponent>
+  +AddChild(child: ArmComponentBase)
+  +RemoveChild(child: ArmComponentBase): bool
+  +UpdateWorldTransform(parentWorldTransform: Matrix4x4)
+  +Traverse(): IEnumerable<IArmComponent>
+}
+class EndEffectorNode {
+  +Gripper: IGripper
+  +Traverse(): IEnumerable<IArmComponent>
+}
+
+IArmComponent <|.. ArmComponentBase
+ArmComponentBase <|-- ArmSegment
+ArmComponentBase <|-- EndEffectorNode
+ArmSegment o-- "0..*      " IArmComponent
+@enduml

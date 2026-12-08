@@ -12,6 +12,7 @@ namespace RobotArm.Tests.Fakes
         public float CurrentValue { get; private set; }
         public float MinLimit => -90f;
         public float MaxLimit => 90f;
+        public float HomeValue => 0f;
         public Vector3 Axis => Vector3.UnitY;
 
         public FakeJoint(string id) => Id = id;
@@ -23,6 +24,15 @@ namespace RobotArm.Tests.Fakes
         }
 
         public Matrix4x4 GetLocalTransform() => Matrix4x4.Identity;
+
+        public bool IsRotational => true;
+
+        public bool TryGetStep(
+            Vector3 pivot, Vector3 worldAxis, Vector3 currentPoint, Vector3 desiredPoint, out float step)
+        {
+            step = 0f;
+            return false;
+        }
     }
 
     /// <summary>Opens and closes in one Update. Only holds something if ObjectInReach is set.</summary>

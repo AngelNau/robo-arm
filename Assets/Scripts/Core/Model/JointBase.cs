@@ -43,12 +43,12 @@ namespace RobotArm.Core.Model
             return hitLimit;
         }
 
-        public void ResetToHome()
-        {
-            CurrentValue = HomeValue;
-        }
-
         public abstract Matrix4x4 GetLocalTransform();
+
+        public abstract bool IsRotational { get; }
+
+        public abstract bool TryGetStep(
+            Vector3 pivot, Vector3 worldAxis, Vector3 currentPoint, Vector3 desiredPoint, out float step);
 
         private static float Clamp(float value, float min, float max)
         {

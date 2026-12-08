@@ -30,12 +30,12 @@ namespace RobotArm.Core.Kinematics
             int count = chain.Count;
             root.UpdateWorldTransform(settings.BaseTransform);
 
-            // FABRIK virtual chain: only bend at root, revolute joints, and end effector.
-            // Prismatic and fixed segments stay rigid in orientation and slide during the forward pass.
+            // FABRIK virtual chain: only bend at root, rotational joints, and end effector.
+            // Sliding and fixed segments stay rigid in orientation and slide during the forward pass.
             var bendIndices = new List<int> { 0 };
             for (int i = 1; i < count - 1; i++)
             {
-                if (chain[i].Joint is RevoluteJoint)
+                if (chain[i].Joint != null && chain[i].Joint.IsRotational)
                     bendIndices.Add(i);
             }
             if (bendIndices[bendIndices.Count - 1] != count - 1)
@@ -80,7 +80,7 @@ namespace RobotArm.Core.Kinematics
                     positions[k] = positions[k + 1] + unitDir * lengths[k];
                 }
 
-                // 3. Forward pass: pin root and project onto physical revolute & prismatic joints
+                // 3. Forward pass: pin root and project onto the physical joints
                 positions[0] = rootOrigin;
                 float totalMovement = 0f;
 
@@ -104,7 +104,7 @@ namespace RobotArm.Core.Kinematics
                         desiredNext = currentPivot + unitDir * lengths[k];
                     }
 
-                    if (node.Joint is RevoluteJoint)
+                    if (node.Joint != null && node.Joint.IsRotational)
                     {
                         Matrix4x4 parentWorld = ci == 0 ? settings.BaseTransform : chain[ci - 1].WorldTransform;
                         Vector3 worldAxis = IKSolverHelper.GetWorldAxis(node.Joint, parentWorld);
@@ -113,12 +113,12 @@ namespace RobotArm.Core.Kinematics
                         // Hinge/pitch joint: align next bend point toward desiredNext;
                         // Co-located or axial yaw joint: align end effector toward target.
                         bool alignedNext = lengths[k] > 1e-5f &&
-                            IKSolverHelper.TryComputeRevoluteDeltaDegrees(
+                            node.Joint.TryGetStep(
                                 currentPivot, worldAxis, chain[nextCi].WorldPosition, desiredNext, out deltaDeg);
 
                         if (!alignedNext)
                         {
-                            alignedNext = IKSolverHelper.TryComputeRevoluteDeltaDegrees(
+                            alignedNext = node.Joint.TryGetStep(
                                 currentPivot, worldAxis, endEffector.WorldPosition, targetPosition, out deltaDeg);
                         }
 
@@ -129,18 +129,21 @@ namespace RobotArm.Core.Kinematics
                         }
                     }
 
-                    // Slide any prismatic joints between ci and nextCi along their world axis
+                    // Move any sliding joints between ci and nextCi along their world axis
                     for (int pj = ci; pj < nextCi; pj++)
                     {
                         IArmComponent pNode = chain[pj];
-                        if (pNode.Joint is PrismaticJoint)
+                        if (pNode.Joint != null && !pNode.Joint.IsRotational)
                         {
                             Matrix4x4 pParentWorld = pj == 0 ? settings.BaseTransform : chain[pj - 1].WorldTransform;
                             Vector3 pWorldAxis = IKSolverHelper.GetWorldAxis(pNode.Joint, pParentWorld);
                             Vector3 goal = nextCi == count - 1 ? targetPosition : positions[k + 1];
-                            float deltaDist = Vector3.Dot(goal - chain[nextCi].WorldPosition, pWorldAxis);
 
-                            totalMovement += IKSolverHelper.ApplyJointUpdate(pNode, pParentWorld, deltaDist);
+                            if (pNode.Joint.TryGetStep(
+                                pNode.WorldPosition, pWorldAxis, chain[nextCi].WorldPosition, goal, out float deltaDist))
+                            {
+                                totalMovement += IKSolverHelper.ApplyJointUpdate(pNode, pParentWorld, deltaDist);
+                            }
                         }
                     }
 
