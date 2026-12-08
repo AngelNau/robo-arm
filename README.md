@@ -8,7 +8,7 @@ makes an emergency stop.
 
 1. Install **Unity 6000.6.10f1** with Unity Hub.
 2. Clone the repository and add its folder to Unity Hub as a project. The first start takes a few minutes.
-3. Open `Assets/Scenes/angel-scene.unity`.
+3. Open `Assets/Scenes/demo-scene.unity`.
 4. Press **Play**. The interface is designed for a 16:9 Game view.
 
 ## Run the demo
@@ -62,4 +62,4 @@ Open **Window > General > Test Runner**, select **EditMode** and click **Run All
 
 - [Arm, kinematics and construction](docs/arm-and-kinematics.md)
 - [Control, sensors and GUI](docs/control-sensors-gui.md)
-- [AI usage and outside resources](docs/ai-and-resources.md)
+- [Evaluation](docs/evaluation.md)
