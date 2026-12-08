@@ -5,7 +5,7 @@ The architecture is evaluated with the five metrics from the lecture and two of 
 | Metric | Main result | Assessment |
 |---|---|---|
 | Scalability | A new joint, grip strategy or sensor type needs one edit to existing code | Good, except for commands with their own button |
-| Documentation | 4 class, 2 sequence and 1 state diagram | Good |
+| Documentation | An architecture diagram, and UML for every pattern | Good |
 | Testability | 95 unit tests cover 90.6 % of the core's lines | Good for the core, no automated tests for the Unity layer |
 | Coupling | The arm and its control share only interfaces | Good, with one circular dependency |
 | Cohesion | Median file length of 37 lines, longest 182 | Good |
@@ -37,16 +37,17 @@ the view interface, its panel, the presenter and the command factory all have to
 
 **Measured by:** which patterns and processes are shown in UML, and whether the diagrams match the code.
 
-- Four class diagrams show the arm, the gripper, the construction and the control part.
+- One [architecture diagram](design-patterns.md#high-level-architecture) shows the modules and their dependencies.
+- [One class diagram for each use of a pattern](design-patterns.md#overview) shows which class has which role.
+- Four larger class diagrams show the arm, the gripper, the construction and the control part.
 - Two sequence diagrams show how a command is executed and how a collision leads to an emergency stop.
-- One state diagram shows the states of the arm.
+- Two state diagrams show the states of the arm and of the gripper.
 - Each main pattern is described with its location and the reason for using it.
 
-A script compared the class diagrams with the source code. All 140 class members and relations it checked exist.
+The classes, members and relations in the class diagrams were compared with the source code, mostly by a script.
 
 **Assessment:** Command, State, Strategy and Composite are easy to recognise in a class diagram. Observer is not,
-because publishers and subscribers only share the event bus. The collision sequence diagram fills this gap. The
-presenters and views are described only in text.
+because publishers and subscribers only share the event bus. The collision sequence diagram fills this gap.
 
 ## Testability
 

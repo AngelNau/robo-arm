@@ -1,0 +1,35 @@
+@startuml adapter
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+
+class ContactSensor {
+  -_source: IContactSource
+}
+interface IContactSource <<interface>> {
+  +TouchedObstacle: string
+}
+abstract class SensorAdapter {
+  +CreateConfig(): SensorConfig
+}
+class ContactAdapter {
+  -radius: float
+  +TouchedObstacle: string
+}
+class NearbyObjects {
+  {static} +FindClosest<T>(position: Vector3, radius: float, out distance: float): T
+}
+
+ContactSensor --> IContactSource
+IContactSource <|.. ContactAdapter
+SensorAdapter <|-- ContactAdapter
+ContactAdapter ..> NearbyObjects
+@enduml

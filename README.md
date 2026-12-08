@@ -4,18 +4,35 @@ A 3D robot arm in Unity that runs queued commands, reacts to sensors and can be 
 In the demo, the arm picks up a cube and carries it to a target. If it touches an obstacle on the way, it
 makes an emergency stop.
 
-## Install and start
+## How to run
 
-1. Install **Unity 6000.6.10f1** with Unity Hub.
-2. Clone the repository and add its folder to Unity Hub as a project. The first start takes a few minutes.
-3. Open `Assets/Scenes/demo-scene.unity`.
-4. Press **Play**. The interface is designed for a 16:9 Game view.
+### In the Unity editor (recommended)
+
+The full demo needs the editor, because the obstacle is switched off there.
+
+1. Install [Unity Hub](https://unity.com/download) and, through it, **Unity 6000.6.10f1**.
+2. Clone the repository.
+3. In Unity Hub, click **Add**, select the cloned folder and open the project. The first start takes a few minutes.
+4. In the Project window, open `Assets/Scenes/demo-scene.unity`.
+5. Set the Game view to **16:9** and press **Play**.
+
+### As a standalone app
+
+The repository does not contain a finished app. To create one:
+
+1. Open the project in Unity and select **File > Build Profiles**.
+2. Select your platform and click **Build**.
+3. Save the app in a folder named `build` in the project folder. Git ignores this folder.
+4. Start the app from there. On Linux, with the file name you chose: `./build/<name>.x86_64`
+
+Keep all files in `build` together, because the app needs them. The pillar cannot be switched off in the app, so the
+demo ends with the emergency stop.
 
 ## Run the demo
 
 1. Click **Pick & place demo**. Ten commands appear in the queue.
 2. Click **Run / Resume**. The arm picks up the cube, touches the pillar and makes an emergency stop.
-3. In Unity's Hierarchy, disable **Pillar**.
+3. In Unity's Hierarchy, select **Pillar** and clear the checkbox next to its name in the Inspector.
 4. Click **Reset**, **Release** and **Run / Resume**. The cube drops to the floor.
 5. Click **Pick & place demo** and **Run / Resume** again. The arm now brings the cube to the target.
 
@@ -60,6 +77,7 @@ Open **Window > General > Test Runner**, select **EditMode** and click **Run All
 
 ## Documentation
 
+- [Architecture and design patterns](docs/design-patterns.md)
 - [Arm, kinematics and construction](docs/arm-and-kinematics.md)
 - [Control, sensors and GUI](docs/control-sensors-gui.md)
 - [Evaluation](docs/evaluation.md)

@@ -1,0 +1,36 @@
+@startuml builder
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+
+class ArmConfigLoader {
+  +BuildFromFile(filePath: string): AssembledArm
+  +BuildFromConfig(config: ArmConfig): AssembledArm
+}
+class ArmBuilder {
+  +WithBase(id: string, localOffset: Vector3?): ArmBuilder
+  +AddSegment(id: string, localOffset: Vector3, joint: IJoint): ArmBuilder
+  +WithEndEffector(id: string, localOffset: Vector3, gripper: IGripper): ArmBuilder
+  +Build(): AssembledArm
+}
+class AssembledArm {
+  +Root: ArmSegment
+  +EndEffector: EndEffectorNode
+  +Joints: IReadOnlyList<IJoint>
+}
+class ArmSegment
+class EndEffectorNode
+
+ArmConfigLoader ..> ArmBuilder : <<directs>>
+ArmBuilder ..> AssembledArm : <<builds>>
+AssembledArm --> ArmSegment
+AssembledArm --> EndEffectorNode
+@enduml

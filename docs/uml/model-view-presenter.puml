@@ -1,0 +1,37 @@
+@startuml model-view-presenter
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+
+interface IJointPanelView <<interface>> {
+  +JointChanged: Action<string, float>
+  +RecordRequested: Action<string>
+  +AddJoint(id: string, min: float, max: float)
+  +SetJointValue(id: string, value: float)
+  +SetManualControl(isAllowed: bool)
+}
+class JointPresenter {
+  +Refresh()
+}
+class ArmController {
+  +Enqueue(command: ICommand): bool
+  +TrySetJoint(jointId: string, value: float): bool
+}
+interface IRobotArm <<interface>> {
+  +Joints: IReadOnlyList<IJoint>
+}
+class JointPanel
+
+IJointPanelView <|.. JointPanel
+JointPresenter --> IJointPanelView
+JointPresenter --> ArmController
+JointPresenter --> IRobotArm
+@enduml

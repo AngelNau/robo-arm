@@ -1,0 +1,27 @@
+@startuml gripper-states
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+skinparam state {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty description
+[*] --> Open
+Open --> Closing : Close
+Closing --> Holding : closed [object can be gripped]
+Closing --> Open : closed [object cannot be gripped]
+Closing --> Opening : Open
+Holding --> Opening : Open / release object
+Opening --> Open : fully open
+Opening --> Closing : Close
+@enduml
