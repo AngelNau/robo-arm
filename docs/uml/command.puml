@@ -1,0 +1,54 @@
+@startuml command
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+left to right direction
+
+interface ICommand <<interface>> {
+  +Name: string
+  +Status: CommandStatus
+  +Execute(dt: float): bool
+  +Undo()
+  +Reset()
+}
+abstract class CommandBase
+abstract class JointMotionCommand
+abstract class GripperCommand
+class CommandScheduler {
+  -_pending: List<ICommand>
+  -_history: Stack<ICommand>
+  +Enqueue(command: ICommand)
+  +Advance(dt: float): CommandStatus
+  +Skip()
+  +Clear()
+  +UndoLast()
+}
+interface IRobotArm <<interface>>
+class WaitCommand
+class MoveToCommand
+class MoveJointCommand
+class HomeCommand
+class GripCommand
+class ReleaseCommand
+
+CommandScheduler o-- "0..*" ICommand
+ICommand <|.. CommandBase
+CommandBase <|-- JointMotionCommand
+CommandBase <|-- GripperCommand
+CommandBase <|-- WaitCommand
+JointMotionCommand <|-- MoveToCommand
+JointMotionCommand <|-- MoveJointCommand
+JointMotionCommand <|-- HomeCommand
+GripperCommand <|-- GripCommand
+GripperCommand <|-- ReleaseCommand
+JointMotionCommand --> IRobotArm
+GripperCommand --> IRobotArm
+@enduml

@@ -1,0 +1,54 @@
+@startuml template-method
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+
+abstract class CommandBase {
+  +Execute(dt: float): bool
+  +Undo()
+  #OnStart(): bool
+  {abstract} #OnTick(): CommandStatus
+  #OnUndo()
+}
+abstract class JointMotionCommand {
+  #OnStart(): bool
+  #OnTick(): CommandStatus
+  #OnUndo()
+  {abstract} #ApplyGoalPose(): bool
+}
+class MoveToCommand {
+  #ApplyGoalPose(): bool
+}
+class HomeCommand {
+  #ApplyGoalPose(): bool
+}
+abstract class SensorBase {
+  +Update(dt: float)
+  {abstract} #Measure(): bool
+  #OnTriggered()
+  #OnCleared()
+}
+class ContactSensor {
+  #Measure(): bool
+  #OnTriggered()
+  #OnCleared()
+}
+class LoadSensor {
+  #Measure(): bool
+  #OnTriggered()
+}
+
+CommandBase <|-- JointMotionCommand
+JointMotionCommand <|-- MoveToCommand
+JointMotionCommand <|-- HomeCommand
+SensorBase <|-- ContactSensor
+SensorBase <|-- LoadSensor
+@enduml

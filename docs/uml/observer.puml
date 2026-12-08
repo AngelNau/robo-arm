@@ -1,0 +1,45 @@
+@startuml observer
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+left to right direction
+
+interface IEventBus <<interface>> {
+  +Subscribe<TEvent>(handler: Action<TEvent>)
+  +Unsubscribe<TEvent>(handler: Action<TEvent>)
+  +Publish<TEvent>(armEvent: TEvent)
+}
+class EventBus {
+  -_subscriptions: Dictionary<Type, List<Subscription>>
+}
+interface IArmEvent <<interface>>
+abstract class SensorBase
+class CommandScheduler
+class ArmController
+class SafetyMonitor
+class GripInterlock
+class SensorPresenter
+class CollisionDetected
+class ObjectDetected
+class ArmStateChanged
+
+SensorBase --> IEventBus : <<publishes>>
+CommandScheduler --> IEventBus : <<publishes>>
+ArmController --> IEventBus : <<publishes>>
+SafetyMonitor ..> IEventBus : <<subscribes>>
+GripInterlock ..> IEventBus : <<subscribes>>
+SensorPresenter ..> IEventBus : <<subscribes>>
+IEventBus <|.. EventBus
+IEventBus ..> IArmEvent
+IArmEvent <|.. CollisionDetected
+IArmEvent <|.. ObjectDetected
+IArmEvent <|.. ArmStateChanged
+@enduml

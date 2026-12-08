@@ -1,0 +1,33 @@
+@startuml strategy-grip-rules
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+
+class RobotGripper {
+  +Strategy: IGripStrategy
+  +SetStrategy(newStrategy: IGripStrategy)
+}
+interface IGripStrategy <<interface>> {
+  +MaxPayloadKg: float
+  +MaxOpeningMeters: float
+  +CloseDuration: float
+  +OpenDuration: float
+  +CanGrip(target: GrippableObject, out failureReason: string): bool
+}
+class ParallelGripStrategy
+class VacuumGripStrategy
+class MagneticGripStrategy
+
+RobotGripper --> IGripStrategy
+IGripStrategy <|.. ParallelGripStrategy
+IGripStrategy <|.. VacuumGripStrategy
+IGripStrategy <|.. MagneticGripStrategy
+@enduml

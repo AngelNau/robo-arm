@@ -1,0 +1,39 @@
+@startuml factory
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+hide empty members
+
+class JointFactory {
+  -_creators: Dictionary<string, Func<JointConfig, IJoint>>
+  +Register(typeKey: string, creator: Func<JointConfig, IJoint>)
+  +Create(config: JointConfig): IJoint
+}
+class JointConfig {
+  +Type: string
+  +Id: string
+  +Axis: Vector3Dto
+  +Min: float
+  +Max: float
+}
+interface IJoint <<interface>>
+abstract class JointBase
+class ArmConfigLoader
+class RevoluteJoint
+class PrismaticJoint
+
+ArmConfigLoader --> JointFactory
+JointFactory ..> JointConfig : <<reads>>
+JointFactory ..> RevoluteJoint : <<creates>>
+JointFactory ..> PrismaticJoint : <<creates>>
+IJoint <|.. JointBase
+JointBase <|-- RevoluteJoint
+JointBase <|-- PrismaticJoint
+@enduml

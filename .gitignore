@@ -72,6 +72,7 @@ mono_crash.*
 tmpinst-dir.stamp
 
 # Builds
+/[Bb]uild/
 /*_BackUpThisFolder_ButDontShipItWithYourGame/
 /*_BurstDebugInformation_DoNotShip/
 *.apk
