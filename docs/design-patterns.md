@@ -18,7 +18,16 @@ know the arm only through `IRobotArm`, and sensors reach control only through ev
 To keep the diagram readable, it leaves out the arrows of `ArmSystem`, which knows almost every module, and a few
 dependencies on single types, such as the enum `ArmStateId`.
 
-## Overview
+## Main classes
+
+![Main classes of the project](uml/overview.png)
+
+This class diagram shows how the main classes of all modules work together. Interfaces have the colour of the module
+they belong to by topic. `QueuePresenter` stands for all four presenters, and `ContactSensor` with `ContactAdapter` for
+all sensors that measure something in the scene. Less important classes and relations are left out. The following
+sections show the details.
+
+## Overview of the patterns
 
 | Pattern | Used for |
 |---|---|

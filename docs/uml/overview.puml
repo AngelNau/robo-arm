@@ -1,0 +1,93 @@
+@startuml overview
+skinparam style strictuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam dpi 150
+skinparam nodesep 45
+skinparam ranksep 50
+skinparam class {
+  BorderColor Black
+  ArrowColor Black
+}
+skinparam legendBackgroundColor White
+hide empty members
+
+!$unity = "#CFE2F3"
+!$gui = "#E4D7F0"
+!$control = "#FCE5CD"
+!$sensors = "#D9EAD3"
+!$arm = "#FFF2CC"
+
+class ArmSystem $unity
+class ArmGui $unity
+abstract class RobotArmSource $unity
+class JsonArmSource $unity
+class ArmVisualizer $unity
+class ContactAdapter $unity
+
+class QueuePresenter $gui
+interface IQueuePanelView <<interface>> $gui
+
+class ArmController $control
+abstract class ArmState $control
+class CommandScheduler $control
+class SafetyMonitor $control
+interface ICommand <<interface>> $control
+abstract class CommandBase $control
+
+interface IEventBus <<interface>> $sensors
+interface ISensor <<interface>> $sensors
+abstract class SensorBase $sensors
+class ContactSensor $sensors
+interface IContactSource <<interface>> $sensors
+
+interface IRobotArm <<interface>> $arm
+class RobotArmFacade $arm
+interface IIKSolver <<interface>> $arm
+class AssembledArm $arm
+interface IJoint <<interface>> $arm
+interface IGripper <<interface>> $arm
+
+ArmSystem --> ArmGui
+ArmSystem --> QueuePresenter
+ArmSystem --> ArmController
+ArmSystem --> RobotArmSource
+ArmSystem o-- ISensor : "      0..*"
+ArmGui --> IQueuePanelView
+QueuePresenter --> IQueuePanelView
+QueuePresenter --> ArmController
+
+ArmController --> ArmState
+ArmController --> CommandScheduler
+ArmController --> IRobotArm
+CommandScheduler o-- "0..*" ICommand
+ICommand <|.. CommandBase
+SafetyMonitor --> ArmController : stops
+SafetyMonitor ..> IEventBus : <<subscribes>>
+
+ISensor <|.. SensorBase
+SensorBase --> IEventBus : <<publishes>>
+SensorBase <|-- ContactSensor
+ContactSensor --> IContactSource
+IContactSource <|.. ContactAdapter
+
+IRobotArm <|.. RobotArmFacade
+RobotArmSource <|-- JsonArmSource
+JsonArmSource ..> RobotArmFacade : <<creates>>
+JsonArmSource --> ArmVisualizer
+RobotArmFacade --> IIKSolver
+RobotArmFacade --> AssembledArm
+AssembledArm o-- "0..*" IJoint
+AssembledArm --> IGripper
+
+ArmSystem --> IRobotArm
+
+legend bottom left
+  |= Colour |= Module |
+  |<$unity>      | Unity layer |
+  |<$gui>      | Presentation |
+  |<$control>      | Control |
+  |<$sensors>      | Sensors and events |
+  |<$arm>      | Arm |
+endlegend
+@enduml

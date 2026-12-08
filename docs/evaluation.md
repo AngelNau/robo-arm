@@ -38,7 +38,8 @@ the view interface, its panel, the presenter and the command factory all have to
 **Measured by:** which patterns and processes are shown in UML, and whether the diagrams match the code.
 
 - One [architecture diagram](design-patterns.md#high-level-architecture) shows the modules and their dependencies.
-- [One class diagram for each use of a pattern](design-patterns.md#overview) shows which class has which role.
+- One [overview class diagram](design-patterns.md#main-classes) shows how the main classes work together.
+- [One class diagram for each use of a pattern](design-patterns.md#overview-of-the-patterns) shows which class has which role.
 - Four larger class diagrams show the arm, the gripper, the construction and the control part.
 - Two sequence diagrams show how a command is executed and how a collision leads to an emergency stop.
 - Two state diagrams show the states of the arm and of the gripper.
